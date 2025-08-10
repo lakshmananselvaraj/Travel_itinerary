@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TravelMate - AI Travel Planner</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<style>
+:root {
+    /* RedBus-inspired light color palette */
+    --primary-gradient: linear-gradient(135deg, #d84e55 0%, #f73859 100%);
+    --secondary-gradient: linear-gradient(135deg, #ff6b35 0%, #ff8a50 100%);
+    --success-gradient: linear-gradient(135deg, #36d1dc 0%, #5b86e5 100%);
+    --warning-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    --redbus-red: #d84e55;
+    --redbus-orange: #ff6b35;
+    --redbus-light-blue: #36d1dc;
+    --redbus-dark-blue: #1e3a8a;
+    --background: #fef7f0;
+    --surface: #ffffff;
+    --text-primary: #2d3748;
+    --text-secondary: #718096;
+    --border-color: #fed7d7;
+    --travel-green: #48bb78;
+    --travel-blue: #4299e1;
+    --shadow-sm: 0 1px 3px 0 rgba(216, 78, 85, 0.1), 0 1px 2px 0 rgba(216, 78, 85, 0.06);
+    --shadow-md: 0 4px 6px -1px rgba(216, 78, 85, 0.1), 0 2px 4px -1px rgba(216, 78, 85, 0.06);
+    --shadow-lg: 0 10px 15px -3px rgba(216, 78, 85, 0.1), 0 4px 6px -2px rgba(216, 78, 85, 0.05);
+    --shadow-xl: 0 20px 25px -5px rgba(216, 78, 85, 0.1), 0 10px 10px -5px rgba(216, 78, 85, 0.04);
+    --radius-sm: 0.375rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 0.75rem;
+    --radius-xl: 1rem;
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--background);
+    color: var(--text-primary);
+    line-height: 1.6;
+    overflow-x: hidden;
+}
+
+/* Enhanced React-like App Container */
+.app-container {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+}
+
+/* Animated Background */
+.app-container::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(-45deg, #d84e55, #ff6b35, #36d1dc, #f73859);
+    background-size: 400% 400%;
+    animation: gradientShift 15s ease infinite;
+    opacity: 0.05;
+    z-index: -1;
+}
+
+/* Travel icons floating animation */
+.app-container::after {
+    content: '✈️ 🚌 🚂 🏨 🗺️ 🎒';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    font-size: 2rem;
+    opacity: 0.03;
+    animation: floatIcons 20s linear infinite;
+    pointer-events: none;
+    z-index: -1;
+}
+
+@keyframes floatIcons {
+    0% { transform: translateY(100vh) rotate(0deg); }
+    100% { transform: translateY(-100px) rotate(360deg); }
+}
+
+@keyframes gradientShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* Header Component */
+.header {
+    background: var(--surface);
+    padding: 1.5rem 2rem;
+    box-shadow: var(--shadow-sm);
+    border-bottom: 1px solid var(--border-color);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(10px);
+}
+
+.header-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 1.5rem;
+    font-weight: 700;
+    background: var(--primary-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.logo-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    background: var(--primary-gradient);
+    border-radius: var(--radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.25rem;
+    animation: pulse 2s ease-in-out infinite alternate;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    100% { transform: scale(1.05); }
+}
+
+.nav-links {
+    display: flex;
+    gap: 1.5rem;
+    align-items: center;
+}
+
+.nav-link {
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-weight: 500;
+    transition: var(--transition);
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius-md);
+}
+
+.nav-link:hover {
+    color: var(--text-primary);
+    background: var(--background);
+    transform: translateY(-1px);
+}
+
+/* Main Content */
+.main-content {
+    flex: 1;
+    padding: 3rem 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+/* Hero Section */
+.hero-section {
+    text-align: center;
+    margin-bottom: 4rem;
+    animation: fadeInUp 1s ease-out;
+}
+
+.hero-title {
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 700;
+    background: var(--primary-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 1rem;
+    line-height: 1.2;
+}
+
+.hero-subtitle {
+    font-size: 1.25rem;
+    color: var(--text-secondary);
+    max-width: 600px;
+    margin: 0 auto 2rem;
+    line-height: 1.6;
+}
+
+.hero-features {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+    margin-top: 2rem;
+}
+
+.feature-badge {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.25rem;
+    background: var(--surface);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-sm);
+    color: var(--text-secondary);
+    font-weight: 500;
+    border: 1px solid var(--border-color);
+    transition: var(--transition);
+}
+
+.feature-badge:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.feature-badge i {
+    color: var(--redbus-red);
+    animation: bounce 2s ease-in-out infinite;
+}
+
+@keyframes bounce {
+    0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+    40% { transform: translateY(-10px); }
+    60% { transform: translateY(-5px); }
+}
+
+/* Form Container */
+.form-container {
+    background: var(--surface);
+    border-radius: var(--radius-xl);
+    padding: 2.5rem;
+    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--border-color);
+    position: relative;
+    overflow: hidden;
+    animation: fadeInUp 1s ease-out 0.2s both;
+}
+
+.form-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--primary-gradient);
+}
+
+.form-title {
+    font-size: 1.875rem;
+    font-weight: 600;
+    text-align: center;
+    margin-bottom: 0.5rem;
+    color: var(--text-primary);
+}
+
+.form-subtitle {
+    text-align: center;
+    color: var(--text-secondary);
+    margin-bottom: 2rem;
+}
+
+/* Form Grid */
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.form-group {
+    position: relative;
+}
+
+.form-group.full-width {
+    grid-column: 1 / -1;
+}
+
+.form-label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: var(--text-primary);
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.input-icon {
+    position: absolute;
+    left: 1rem;
+    color: var(--text-secondary);
+    font-size: 1rem;
+    z-index: 2;
+    transition: var(--transition);
+}
+
+.form-input {
+    width: 100%;
+    padding: 1rem 1rem 1rem 3rem;
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    font-size: 1rem;
+    background: var(--surface);
+    color: var(--text-primary);
+    transition: var(--transition);
+    outline: none;
+}
+
+.form-input:focus {
+    border-color: var(--redbus-red);
+    box-shadow: 0 0 0 3px rgba(216, 78, 85, 0.1);
+    transform: translateY(-1px);
+}
+
+.form-input:focus + .input-icon {
+    color: var(--redbus-red);
+}
+
+.form-select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+    background-position: right 0.75rem center;
+    background-repeat: no-repeat;
+    background-size: 1.25rem 1.25rem;
+    padding-right: 3rem;
+}
+
+/* Enhanced Checkbox Group */
+.checkbox-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 1rem;
+}
+
+.checkbox-card {
+    position: relative;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.checkbox-input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.checkbox-label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1.25rem 1rem;
+    background: var(--background);
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    transition: var(--transition);
+    cursor: pointer;
+    text-align: center;
+    gap: 0.5rem;
+}
+
+.checkbox-label:hover {
+    border-color: var(--redbus-red);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.checkbox-input:checked + .checkbox-label {
+    background: linear-gradient(135deg, rgba(216, 78, 85, 0.1), rgba(255, 107, 53, 0.1));
+    border-color: var(--redbus-red);
+    color: var(--redbus-red);
+}
+
+.checkbox-icon {
+    font-size: 1.5rem;
+    margin-bottom: 0.25rem;
+}
+
+.checkbox-text {
+    font-weight: 500;
+    font-size: 0.875rem;
+}
+
+/* Submit Button */
+.submit-button {
+    width: 100%;
+    padding: 1.25rem 2rem;
+    background: var(--primary-gradient);
+    color: white;
+    border: none;
+    border-radius: var(--radius-lg);
+    font-size: 1.125rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-top: 1rem;
+}
+
+.submit-button:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-xl);
+}
+
+.submit-button:active {
+    transform: translateY(0);
+}
+
+.submit-button::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: var(--transition);
+}
+
+.submit-button:hover::before {
+    left: 100%;
+}
+
+.button-icon {
+    margin-right: 0.5rem;
+}
+
+/* Loading State */
+.submit-button.loading {
+    pointer-events: none;
+}
+
+.submit-button.loading .button-text {
+    opacity: 0;
+}
+
+.submit-button.loading::after {
+    content: '';
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border: 2px solid transparent;
+    border-top: 2px solid white;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+@keyframes spin {
+    0% { transform: translate(-50%, -50%) rotate(0deg); }
+    100% { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+/* Animations */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .header {
+        padding: 1rem;
+    }
+    
+    .header-content {
+        flex-direction: column;
+        gap: 1rem;
+    }
+    
+    .nav-links {
+        gap: 1rem;
+    }
+    
+    .main-content {
+        padding: 2rem 1rem;
+    }
+    
+    .form-container {
+        padding: 1.5rem;
+        margin: 0 1rem;
+    }
+    
+    .form-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+    
+    .hero-features {
+        gap: 1rem;
+    }
+    
+    .feature-badge {
+        padding: 0.5rem 1rem;
+        font-size: 0.875rem;
+    }
+    
+    .checkbox-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.75rem;
+    }
+    
+    .checkbox-label {
+        padding: 1rem 0.75rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .checkbox-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .hero-title {
+        font-size: 2rem;
+    }
+    
+    .hero-subtitle {
+        font-size: 1rem;
+    }
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --background: #0f172a;
+        --surface: #1e293b;
+        --text-primary: #f1f5f9;
+        --text-secondary: #94a3b8;
+        --border-color: #334155;
+    }
+}
+
+/* Focus styles for accessibility */
+.form-input:focus,
+.checkbox-label:focus-within,
+.submit-button:focus {
+    outline: 2px solid #667eea;
+    outline-offset: 2px;
+}
+
+/* Reduced motion for accessibility */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+</style>
+
+<body>
+    <div class="app-container">
+        <!-- Header Component -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <i class="fas fa-route"></i>
+                    </div>
+                    <span>🚌 TravelMate</span>
+                </div>
+                <nav class="nav-links">
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-map-marked-alt"></i> Explore
+                    </a>
+                    <a href="/cache-status" class="nav-link">
+                        <i class="fas fa-chart-line"></i> Status
+                    </a>
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-user"></i> Account
+                    </a>
+                </nav>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Hero Section -->
+            <section class="hero-section">
+                <h1 class="hero-title">🌍 Plan Your Perfect Journey</h1>
+                <p class="hero-subtitle">
+                    Discover amazing destinations with AI-powered itineraries tailored just for you. 
+                    From hidden gems to must-see attractions, we'll create your perfect travel experience.
+                </p>
+                <div class="hero-features">
+                    <div class="feature-badge">
+                        <i class="fas fa-robot"></i>
+                        <span>AI-Powered</span>
+                    </div>
+                    <div class="feature-badge">
+                        <i class="fas fa-clock"></i>
+                        <span>Instant Results</span>
+                    </div>
+                    <div class="feature-badge">
+                        <i class="fas fa-heart"></i>
+                        <span>Personalized</span>
+                    </div>
+                    <div class="feature-badge">
+                        <i class="fas fa-mobile-alt"></i>
+                        <span>Mobile Friendly</span>
+                    </div>
+                    <div class="feature-badge">
+                        <i class="fas fa-map-marked-alt"></i>
+                        <span>Smart Routes</span>
+                    </div>
+                    <div class="feature-badge">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Safe Travel</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Form Container -->
+            <div class="form-container">
+                <h2 class="form-title">Create Your Itinerary</h2>
+                <p class="form-subtitle">Tell us about your dream trip and we'll handle the rest</p>
+                
+                <form method="POST" id="itineraryForm">
+                    <div class="form-grid">
+                        <!-- From Location -->
+                        <div class="form-group">
+                            <label for="from_location" class="form-label">From</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-map-marker-alt input-icon"></i>
+                                <input type="text" 
+                                       id="from_location" 
+                                       name="from_location" 
+                                       class="form-input" 
+                                       placeholder="Your starting point"
+                                       required>
+                            </div>
+                        </div>
+
+                        <!-- Destination -->
+                        <div class="form-group">
+                            <label for="destination" class="form-label">Destination</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-globe input-icon"></i>
+                                <input type="text" 
+                                       id="destination" 
+                                       name="destination" 
+                                       class="form-input" 
+                                       placeholder="Where do you want to explore?"
+                                       required>
+                            </div>
+                        </div>
+
+                        <!-- Number of Days -->
+                        <div class="form-group">
+                            <label for="days" class="form-label">Duration</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-calendar-alt input-icon"></i>
+                                <input type="number" 
+                                       id="days" 
+                                       name="days" 
+                                       class="form-input" 
+                                       min="1" 
+                                       max="30"
+                                       placeholder="How many days?"
+                                       required>
+                            </div>
+                        </div>
+
+                        <!-- Interests -->
+                        <div class="form-group">
+                            <label for="interests" class="form-label">Your Interests</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-heart input-icon"></i>
+                                <input type="text" 
+                                       id="interests" 
+                                       name="interests" 
+                                       class="form-input" 
+                                       placeholder="Adventure, Food, Culture, Nature..."
+                                       required>
+                            </div>
+                        </div>
+
+                        <!-- Transport -->
+                        <div class="form-group">
+                            <label for="transport" class="form-label">Preferred Transport</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-car input-icon"></i>
+                                <select id="transport" 
+                                        name="transport" 
+                                        class="form-input form-select" 
+                                        required>
+                                    <option value="">Choose your transport</option>
+                                    <option value="Flight">✈️ Flight</option>
+                                    <option value="Train">🚂 Train</option>
+                                    <option value="Bus">🚌 Bus</option>
+                                    <option value="Self-drive">🚗 Self-drive</option>
+                                    <option value="Mix">🔄 Mixed Transport</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Budget Range -->
+                        <div class="form-group">
+                            <label for="budget" class="form-label">Budget Range</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-dollar-sign input-icon"></i>
+                                <select id="budget" 
+                                        name="budget" 
+                                        class="form-input form-select">
+                                    <option value="">Select budget (optional)</option>
+                                    <option value="Budget">💰 Budget-friendly</option>
+                                    <option value="Mid-range">💎 Mid-range</option>
+                                    <option value="Luxury">👑 Luxury</option>
+                                    <option value="No-limit">🎯 Sky's the limit</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Activities -->
+                        <div class="form-group full-width">
+                            <label class="form-label">Select Your Favorite Activities</label>
+                            <div class="checkbox-grid">
+                                <div class="checkbox-card">
+                                    <input type="checkbox" 
+                                           id="food" 
+                                           name="activities" 
+                                           value="Food" 
+                                           class="checkbox-input">
+                                    <label for="food" class="checkbox-label">
+                                        <i class="fas fa-utensils checkbox-icon"></i>
+                                        <span class="checkbox-text">🍛 Food & Dining</span>
+                                    </label>
+                                </div>
+                                
+                                <div class="checkbox-card">
+                                    <input type="checkbox" 
+                                           id="culture" 
+                                           name="activities" 
+                                           value="Culture" 
+                                           class="checkbox-input">
+                                    <label for="culture" class="checkbox-label">
+                                        <i class="fas fa-landmark checkbox-icon"></i>
+                                        <span class="checkbox-text">🏛️ Culture & History</span>
+                                    </label>
+                                </div>
+                                
+                                <div class="checkbox-card">
+                                    <input type="checkbox" 
+                                           id="adventure" 
+                                           name="activities" 
+                                           value="Adventure" 
+                                           class="checkbox-input">
+                                    <label for="adventure" class="checkbox-label">
+                                        <i class="fas fa-mountain checkbox-icon"></i>
+                                        <span class="checkbox-text">🏔️ Adventure</span>
+                                    </label>
+                                </div>
+                                
+                                <div class="checkbox-card">
+                                    <input type="checkbox" 
+                                           id="nature" 
+                                           name="activities" 
+                                           value="Nature" 
+                                           class="checkbox-input">
+                                    <label for="nature" class="checkbox-label">
+                                        <i class="fas fa-tree checkbox-icon"></i>
+                                        <span class="checkbox-text">🌳 Nature & Parks</span>
+                                    </label>
+                                </div>
+                                
+                                <div class="checkbox-card">
+                                    <input type="checkbox" 
+                                           id="temple" 
+                                           name="activities" 
+                                           value="Temples" 
+                                           class="checkbox-input">
+                                    <label for="temple" class="checkbox-label">
+                                        <i class="fas fa-place-of-worship checkbox-icon"></i>
+                                        <span class="checkbox-text">🕉️ Temples & Spiritual</span>
+                                    </label>
+                                </div>
+                                
+                                <div class="checkbox-card">
+                                    <input type="checkbox" 
+                                           id="nightlife" 
+                                           name="activities" 
+                                           value="Nightlife" 
+                                           class="checkbox-input">
+                                    <label for="nightlife" class="checkbox-label">
+                                        <i class="fas fa-glass-cheers checkbox-icon"></i>
+                                        <span class="checkbox-text">🍸 Nightlife & Party</span>
+                                    </label>
+                                </div>
+                                
+                                <div class="checkbox-card">
+                                    <input type="checkbox" 
+                                           id="shopping" 
+                                           name="activities" 
+                                           value="Shopping" 
+                                           class="checkbox-input">
+                                    <label for="shopping" class="checkbox-label">
+                                        <i class="fas fa-shopping-bag checkbox-icon"></i>
+                                        <span class="checkbox-text">🛍️ Shopping</span>
+                                    </label>
+                                </div>
+                                
+                                <div class="checkbox-card">
+                                    <input type="checkbox" 
+                                           id="relaxation" 
+                                           name="activities" 
+                                           value="Relaxation" 
+                                           class="checkbox-input">
+                                    <label for="relaxation" class="checkbox-label">
+                                        <i class="fas fa-spa checkbox-icon"></i>
+                                        <span class="checkbox-text">🧘 Relaxation & Spa</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="submit-button" id="submitBtn">
+                        <i class="fas fa-paper-plane button-icon"></i>
+                        <span class="button-text">Generate My Perfect Itinerary</span>
+                    </button>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Enhanced form interactions
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('itineraryForm');
+            const submitBtn = document.getElementById('submitBtn');
+            const inputs = form.querySelectorAll('.form-input');
+            
+            // Add input validation and animation
+            inputs.forEach(input => {
+                input.addEventListener('focus', function() {
+                    this.parentElement.style.transform = 'scale(1.02)';
+                });
+                
+                input.addEventListener('blur', function() {
+                    this.parentElement.style.transform = 'scale(1)';
+                    validateInput(this);
+                });
+                
+                input.addEventListener('input', function() {
+                    validateInput(this);
+                });
+            });
+            
+            // Form submission with loading state
+            form.addEventListener('submit', function(e) {
+                if (!validateForm()) {
+                    e.preventDefault();
+                    return;
+                }
+                
+                submitBtn.classList.add('loading');
+                submitBtn.disabled = true;
+                
+                // Show progress notification
+                showNotification('Generating your personalized itinerary...', 'info');
+            });
+            
+            // Real-time form validation
+            function validateInput(input) {
+                const value = input.value.trim();
+                const isValid = input.checkValidity() && value.length > 0;
+                
+                if (isValid) {
+                    input.style.borderColor = '#10b981';
+                    input.style.boxShadow = '0 0 0 3px rgba(16, 185, 129, 0.1)';
+                } else if (value.length > 0) {
+                    input.style.borderColor = '#ef4444';
+                    input.style.boxShadow = '0 0 0 3px rgba(239, 68, 68, 0.1)';
+                } else {
+                    input.style.borderColor = '';
+                    input.style.boxShadow = '';
+                }
+                
+                return isValid;
+            }
+            
+            function validateForm() {
+                const requiredInputs = form.querySelectorAll('[required]');
+                let isValid = true;
+                
+                requiredInputs.forEach(input => {
+                    if (!validateInput(input)) {
+                        isValid = false;
+                    }
+                });
+                
+                if (!isValid) {
+                    showNotification('Please fill in all required fields correctly.', 'error');
+                }
+                
+                return isValid;
+            }
+            
+            // Smart auto-suggestions (mock implementation)
+            const destinationInput = document.getElementById('destination');
+            const fromLocationInput = document.getElementById('from_location');
+            
+            [destinationInput, fromLocationInput].forEach(input => {
+                input.addEventListener('input', function() {
+                    if (this.value.length > 2) {
+                        // In a real app, this would call an API for suggestions
+                        addInputSuggestion(this);
+                    }
+                });
+            });
+            
+            function addInputSuggestion(input) {
+                // Add visual feedback for intelligent input
+                input.style.background = 'linear-gradient(45deg, #f8fafc 0%, #f1f5f9 100%)';
+                setTimeout(() => {
+                    input.style.background = '';
+                }, 500);
+            }
+            
+            // Notification system
+            function showNotification(message, type = 'info') {
+                const notification = document.createElement('div');
+                notification.className = `notification notification-${type}`;
+                notification.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    padding: 1rem 1.5rem;
+                    background: ${type === 'success' ? '#10b981' : type === 'error' ? '#ef4444' : '#3b82f6'};
+                    color: white;
+                    border-radius: 0.75rem;
+                    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+                    z-index: 1000;
+                    opacity: 0;
+                    transform: translateX(100%);
+                    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                    max-width: 350px;
+                    font-weight: 500;
+                    backdrop-filter: blur(10px);
+                `;
+                
+                notification.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-triangle' : 'info-circle'}"></i>
+                        <span>${message}</span>
+                    </div>
+                `;
+                
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.style.opacity = '1';
+                    notification.style.transform = 'translateX(0)';
+                }, 100);
+                
+                setTimeout(() => {
+                    notification.style.opacity = '0';
+                    notification.style.transform = 'translateX(100%)';
+                    setTimeout(() => {
+                        if (document.body.contains(notification)) {
+                            document.body.removeChild(notification);
+                        }
+                    }, 300);
+                }, 4000);
+            }
+            
+            // Enhanced checkbox interactions
+            const checkboxCards = document.querySelectorAll('.checkbox-card');
+            checkboxCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    const checkbox = this.querySelector('.checkbox-input');
+                    const label = this.querySelector('.checkbox-label');
+                    
+                    checkbox.checked = !checkbox.checked;
+                    
+                    if (checkbox.checked) {
+                        label.style.transform = 'scale(0.95)';
+                        setTimeout(() => {
+                            label.style.transform = 'scale(1)';
+                        }, 150);
+                    }
+                });
+            });
+            
+            // Progressive enhancement for better UX
+            if ('serviceWorker' in navigator) {
+                // In a real app, register service worker for offline capability
+                console.log('Progressive Web App features available');
+            }
+        });
+    </script>
+</body>
+</html>
